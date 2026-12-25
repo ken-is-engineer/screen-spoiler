@@ -1,8 +1,8 @@
 name: Release
 
+# Run by hand from the Actions tab. The release is named after <Version> in ScreenSpoiler.csproj.
 on:
-  push:
-    tags: ['v*']
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -20,6 +20,8 @@ jobs:
           dotnet publish src/ScreenSpoiler -c Release -r win-x64 --self-contained
           -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
           -p:EnableCompressionInSingleFile=true -o artifacts
-      - run: gh release create $env:GITHUB_REF_NAME artifacts/ScreenSpoiler.exe --verify-tag --prerelease --title $env:GITHUB_REF_NAME --generate-notes
+      - run: |
+          $tag = "v$(dotnet msbuild src/ScreenSpoiler -getProperty:Version)"
+          gh release create $tag artifacts/ScreenSpoiler.exe --target $env:GITHUB_SHA --prerelease --title $tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
